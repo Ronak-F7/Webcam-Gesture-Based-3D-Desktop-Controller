@@ -1,55 +1,55 @@
-# Webcam-Gesture-Based-3D/Desktop-Controller
+# Webcam Gesture-Based 3D Controller
 
-A real-time Computer Vision project that turns an ordinary laptop webcam into a futuristic gesture-based controller. Using natural hand movements, users can interact with their computer or virtual 3D environments without requiring a mouse, keyboard, or additional hardware.
+Control a 3D object in the browser with hand gestures, using only a laptop webcam.
 
-Powered by **Python, OpenCV, and Google MediaPipe**, the system tracks 21 hand landmarks in real time and recognizes gestures such as Pinch, Open Palm, Peace Sign, and Pointing. These gestures are translated into actions like grabbing, moving, rotating, and scaling objects in a virtual 3D environment.
+*Tinkering Lab, IIT Roorkee, Winter Projects 2026*
 
-## Tech Stack
+## Goal
+Build a real-time controller that lets a user select, move, rotate and scale a 3D object with natural hand movements, without a mouse or extra hardware.
 
-- **Programming Language:** Python
-- **Computer Vision:** OpenCV
-- **Hand Tracking:** Google MediaPipe
-- **Gesture Recognition:** Landmark geometry, distance and angle-based calculations
-- **3D Integration:** Three.js / Unity / PyGame
-- **Communication (Optional):** Python WebSockets
-- **Desktop Controls (Optional):** PyAutoGUI
+## Approach
+1. OpenCV reads the webcam feed.
+2. MediaPipe Hand Landmarker finds 21 hand landmarks.
+3. Python recognises gestures using distances and angles between landmarks.
+4. Smoothing and debouncing reduce flicker and accidental triggers.
+5. WebSockets send the gesture to a Three.js scene, which moves the object.
 
-## Prerequisites & What You'll Learn
+```
+Webcam -> Hand landmarks -> Gesture rules -> Smoothing -> WebSocket -> 3D scene
+```
 
-- **Prerequisites:** Basic Python knowledge (variables, loops, functions). No prior Computer Vision experience required.
-- **What You'll Learn:** Real-time webcam processing, hand landmark detection, gesture classification, coordinate mapping, gesture smoothing, and connecting Computer Vision systems to interactive 3D environments.
+## Planned gestures
+| Gesture | Action |
+|---|---|
+| Pointing | Select |
+| Pinch | Grab and move |
+| Peace sign | Rotate |
+| Two-hand pinch | Scale |
+| Open palm | Release |
 
-## 4-Week Roadmap (Learn + Build)
+## Plan
+| Week | Work | Milestone |
+|---|---|---|
+| 1 | Webcam feed, hand skeleton and FPS display | Smooth tracking at about 30 FPS on CPU |
+| 2 | Gesture rules, smoothing, debouncing and tests | Four stable gestures |
+| 3 | Three.js scene with grab, move, rotate and scale | 3D object controlled by hand |
+| 4 | HUD, lighting tests, notes and demo video | Demo-ready controller |
 
-- **Week 1 — Webcam & Hand Tracking Setup:** Set up Python, OpenCV, and MediaPipe. Access the laptop webcam and display all 21 hand landmarks with a live skeleton overlay.
-  - *Milestone:* Smooth real-time hand tracking at approximately 30 FPS on a normal CPU.
+## How I will test it
+- Record labelled hand data before choosing gesture thresholds
+- Test with several people, both hands and different lighting
+- Measure accuracy, FPS, delay and accidental triggers
 
-- **Week 2 — Gesture Recognition (Core MVP):** Implement geometric rules to recognize 3–4 gestures: Pinch, Open Palm, Peace Sign, and Pointing. Add smoothing and debouncing to avoid accidental or flickering detections.
-  - *Milestone:* Live on-screen gesture recognition with stable detection.
+## Expected challenges
+| Challenge | Planned solution |
+|---|---|
+| Flickering gestures | Smoothing over several frames |
+| Accidental release while changing gestures | Require a short hold before release |
+| Pinch confused with a fist | Compare both using recorded data |
+| Weak depth from one webcam | Rely mainly on left/right and up/down movement |
 
-- **Week 3 — 3D / Computer Control Integration:** Connect recognized gestures to an interactive environment. Use Three.js with WebSockets or Unity to grab, move, rotate, and scale virtual objects. Alternatively, use PyAutoGUI for desktop controls.
-  - *Milestone:* Successfully interact with a virtual 3D object or computer application using webcam gestures.
+## Tech stack
+Python, OpenCV, MediaPipe, WebSockets, Three.js
 
-- **Week 4 — Polish & Demo:** Improve tracking stability, add a clean HUD displaying the active gesture and tracking status, tune sensitivity, and test under different lighting conditions.
-  - *Milestone:* A polished gesture controller ready for demonstration.
-
-## How to Get Started & Contribute
-
-1. **Fork** this repository to your own GitHub account.
-2. Open an **initial Pull Request (PR) against `main`** containing just a `README.md` with your brief implementation plan and proposed approach. It doesn't need to be final yet.
-3. Once your initial PR is submitted, a separate branch named after your GitHub username will be created in this repository, and your PR will be redirected to that branch.
-4. For all subsequent work, submit PRs targeting **your own branch** (not `main`) with small, clear commits.
-
-## Learning & Implementation Resources
-
-- **MediaPipe Hand Landmarker:** [Google MediaPipe Hands Guide](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker)
-- **OpenCV:** [freeCodeCamp OpenCV Python Tutorial](https://www.youtube.com/watch?v=oXlwWbU8l2o)
-- **Three.js:** [Three.js Fundamentals](https://threejs.org/manual/#en/fundamentals)
-- **Python WebSockets:** [WebSockets Documentation](https://websockets.readthedocs.io/)
-- **PyAutoGUI:** [PyAutoGUI Documentation](https://pyautogui.readthedocs.io/en/latest/)
-
-## Deliverables
-
-- Working webcam-based gesture controller with 3–4 stable gestures using Python, OpenCV, and MediaPipe.
-- Interactive 3D scene (Three.js/Unity) or desktop controller supporting gesture-based interaction.
-- Clean GitHub repository with `README.md`, short project notes (tools used, challenges faced, and what you learned), and a 2-minute demo video showing the hand movements and corresponding screen interactions.
+## Status
+Planning stage. Setup steps and results will be added as the work is completed.
