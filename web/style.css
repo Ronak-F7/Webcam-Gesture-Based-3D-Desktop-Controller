@@ -1,0 +1,39 @@
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #14181d;
+  color: #e6e9ed;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+canvas {
+  display: block;
+}
+
+.status {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #20262d;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+#tracking {
+  color: #a3adb8;
+  font-size: 14px;
+}
+
+.help {
+  position: fixed;
+  bottom: 16px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  color: #a3adb8;
+  font-size: 14px;
+  pointer-events: none;
+}

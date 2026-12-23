@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gesture 3D Controller</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="status">
+    <div>Gesture <strong id="gesture">none</strong></div>
+    <div id="tracking">Not connected</div>
+  </div>
+
+  <p class="help">Point: select &nbsp;·&nbsp; Pinch: move &nbsp;·&nbsp; Peace: rotate &nbsp;·&nbsp; Two pinches: scale &nbsp;·&nbsp; Palm: release</p>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
