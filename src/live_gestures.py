@@ -5,8 +5,9 @@ import time
 import cv2
 
 from src.features import hand_features, to_pixels
-from src.gestures import classify
+from src.gestures import NO_GESTURE, classify
 from src.hand_tracker import HandTracker, draw_hand
+from src.smoothing import GestureSmoother
 from src.webcam import open_camera, update_fps
 
 WINDOW_NAME = "Live gestures"
@@ -20,6 +21,7 @@ def read_gesture(landmarks, width, height):
 
 def main():
     tracker = HandTracker()
+    smoothers = {"Left": GestureSmoother(), "Right": GestureSmoother()}
     camera = None
     fps = 0.0
 
@@ -36,13 +38,19 @@ def main():
             height, width = frame.shape[:2]
             hands = tracker.find_hands(frame)
 
-            for landmarks in hands:
+            for side, landmarks in zip(tracker.sides, hands):
                 draw_hand(frame, landmarks)
-                gesture = read_gesture(landmarks, width, height)
+                raw = read_gesture(landmarks, width, height)
+                gesture = smoothers[side].update(raw)
                 wrist = landmarks[0]
                 position = (int(wrist.x * width) - 40, int(wrist.y * height) - 15)
                 cv2.putText(frame, gesture, position,
                             cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 255), 2)
+
+            # A hand we can't see counts as "none", so its old gesture fades out.
+            for side, smoother in smoothers.items():
+                if side not in tracker.sides:
+                    smoother.update(NO_GESTURE)
 
             now = time.perf_counter()
             fps = update_fps(fps, now - previous_time)
