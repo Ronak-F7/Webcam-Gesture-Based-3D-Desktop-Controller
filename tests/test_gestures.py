@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.gestures import classify
+from src.gestures import classify, pinch_limit
 
 
 def make_features(index, middle, ring, little, pinch):
@@ -22,3 +22,15 @@ def make_features(index, middle, ring, little, pinch):
 ])
 def test_classify(values, expected):
     assert classify(make_features(*values)) == expected
+
+
+
+def test_loose_gap_keeps_a_pinch_but_does_not_start_one():
+    loose = make_features(1.22, 0.65, 0.62, 0.68, 0.35)
+    assert classify(loose, pinch_limit("none")) != "pinch"
+    assert classify(loose, pinch_limit("pinch")) == "pinch"
+
+
+def test_wide_gap_ends_a_pinch():
+    wide = make_features(1.22, 0.65, 0.62, 0.68, 0.60)
+    assert classify(wide, pinch_limit("pinch")) != "pinch"    

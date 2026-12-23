@@ -5,7 +5,7 @@ import time
 import cv2
 
 from src.features import hand_features, to_pixels
-from src.gestures import NO_GESTURE, classify
+from src.gestures import NO_GESTURE, classify, pinch_limit
 from src.hand_tracker import HandTracker, draw_hand
 from src.smoothing import GestureSmoother
 from src.webcam import open_camera, update_fps
@@ -13,10 +13,11 @@ from src.webcam import open_camera, update_fps
 WINDOW_NAME = "Live gestures"
 
 
-def read_gesture(landmarks, width, height):
+def read_gesture(landmarks, width, height, current):
     """Go from 21 landmarks to a gesture name."""
     points = [(p.x, p.y, p.z) for p in landmarks]
-    return classify(hand_features(to_pixels(points, width, height)))
+    features = hand_features(to_pixels(points, width, height))
+    return classify(features, pinch_limit(current))
 
 
 def main():
@@ -40,8 +41,9 @@ def main():
 
             for side, landmarks in zip(tracker.sides, hands):
                 draw_hand(frame, landmarks)
-                raw = read_gesture(landmarks, width, height)
-                gesture = smoothers[side].update(raw)
+                smoother = smoothers[side]
+                raw = read_gesture(landmarks, width, height, smoother.current)
+                gesture = smoother.update(raw)
                 wrist = landmarks[0]
                 position = (int(wrist.x * width) - 40, int(wrist.y * height) - 15)
                 cv2.putText(frame, gesture, position,
