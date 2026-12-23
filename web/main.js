@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import "./hand_link.js";
+import { createHandControl } from "./hand_control.js";
 
 // Scene: the 3D world that holds everything.
 const scene = new THREE.Scene();
@@ -32,10 +32,11 @@ const cube = new THREE.Mesh(
   geometry,
   new THREE.MeshStandardMaterial({ color: "#3d8bd4", roughness: 0.5 })
 );
-cube.add(new THREE.LineSegments(
+const edges = new THREE.LineSegments(
   new THREE.EdgesGeometry(geometry),
   new THREE.LineBasicMaterial({ color: "#cfe6fb" })
-));
+);
+cube.add(edges);
 scene.add(cube);
 
 // A floor grid makes movement and depth easier to see.
@@ -52,8 +53,15 @@ window.addEventListener("resize", () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
+const updateHand = createHandControl(camera, cube, edges);
+let lastTime = 0;
+
 // Draw again and again, once per screen refresh.
-renderer.setAnimationLoop(() => {
+renderer.setAnimationLoop((time) => {
+  const seconds = Math.min((time - lastTime) / 1000, 0.1);
+  lastTime = time;
+
+  updateHand(seconds);
   controls.update();
   renderer.render(scene, camera);
 });
