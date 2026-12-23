@@ -2,6 +2,7 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import "./hand_link.js";
 
 // Scene: the 3D world that holds everything.
 const scene = new THREE.Scene();

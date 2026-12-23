@@ -1,16 +1,18 @@
-"""Show the recognised gesture for each hand live. Press q to quit."""
+"""Show each hand's gesture live and send it to the web page. Press q to quit."""
 
 import time
 
 import cv2
 
 from src.features import hand_features, to_pixels
+from src.gesture_server import GestureServer
 from src.gestures import NO_GESTURE, classify, pinch_limit
 from src.hand_tracker import HandTracker, draw_hand
 from src.smoothing import GestureSmoother
 from src.webcam import open_camera, update_fps
 
 WINDOW_NAME = "Live gestures"
+HAND_CENTRE = 9    # middle knuckle: stays steady whatever the fingers do
 
 
 def read_gesture(landmarks, width, height, current):
@@ -23,10 +25,12 @@ def read_gesture(landmarks, width, height, current):
 def main():
     tracker = HandTracker()
     smoothers = {"Left": GestureSmoother(), "Right": GestureSmoother()}
+    server = None
     camera = None
     fps = 0.0
 
     try:
+        server = GestureServer()
         camera = open_camera()
         previous_time = time.perf_counter()
         while True:
@@ -39,11 +43,15 @@ def main():
             height, width = frame.shape[:2]
             hands = tracker.find_hands(frame)
 
+            message = []
             for side, landmarks in zip(tracker.sides, hands):
                 draw_hand(frame, landmarks)
                 smoother = smoothers[side]
                 raw = read_gesture(landmarks, width, height, smoother.current)
                 gesture = smoother.update(raw)
+                centre = landmarks[HAND_CENTRE]
+                message.append({"side": side, "gesture": gesture,
+                                "x": round(centre.x, 4), "y": round(centre.y, 4)})
                 wrist = landmarks[0]
                 position = (int(wrist.x * width) - 40, int(wrist.y * height) - 15)
                 cv2.putText(frame, gesture, position,
@@ -53,6 +61,7 @@ def main():
             for side, smoother in smoothers.items():
                 if side not in tracker.sides:
                     smoother.update(NO_GESTURE)
+            server.send(message)
 
             now = time.perf_counter()
             fps = update_fps(fps, now - previous_time)
@@ -66,6 +75,8 @@ def main():
     finally:
         if camera is not None:
             camera.release()
+        if server is not None:
+            server.close()
         tracker.close()
         cv2.destroyAllWindows()
         print(f"Last FPS: {fps:.1f}")
