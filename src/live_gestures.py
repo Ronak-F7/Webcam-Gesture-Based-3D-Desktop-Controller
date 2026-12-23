@@ -1,0 +1,65 @@
+"""Show the recognised gesture for each hand live. Press q to quit."""
+
+import time
+
+import cv2
+
+from src.features import hand_features, to_pixels
+from src.gestures import classify
+from src.hand_tracker import HandTracker, draw_hand
+from src.webcam import open_camera, update_fps
+
+WINDOW_NAME = "Live gestures"
+
+
+def read_gesture(landmarks, width, height):
+    """Go from 21 landmarks to a gesture name."""
+    points = [(p.x, p.y, p.z) for p in landmarks]
+    return classify(hand_features(to_pixels(points, width, height)))
+
+
+def main():
+    tracker = HandTracker()
+    camera = None
+    fps = 0.0
+
+    try:
+        camera = open_camera()
+        previous_time = time.perf_counter()
+        while True:
+            success, frame = camera.read()
+            if not success:
+                print("Could not read a frame from the camera.")
+                break
+
+            frame = cv2.flip(frame, 1)
+            height, width = frame.shape[:2]
+            hands = tracker.find_hands(frame)
+
+            for landmarks in hands:
+                draw_hand(frame, landmarks)
+                gesture = read_gesture(landmarks, width, height)
+                wrist = landmarks[0]
+                position = (int(wrist.x * width) - 40, int(wrist.y * height) - 15)
+                cv2.putText(frame, gesture, position,
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 255), 2)
+
+            now = time.perf_counter()
+            fps = update_fps(fps, now - previous_time)
+            previous_time = now
+            cv2.putText(frame, f"FPS: {fps:.0f}  Hands: {len(hands)}", (10, 30),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
+            cv2.imshow(WINDOW_NAME, frame)
+
+            if cv2.waitKey(1) & 0xFF == ord("q"):
+                break
+    finally:
+        if camera is not None:
+            camera.release()
+        tracker.close()
+        cv2.destroyAllWindows()
+        print(f"Last FPS: {fps:.1f}")
+
+
+if __name__ == "__main__":
+    main()
