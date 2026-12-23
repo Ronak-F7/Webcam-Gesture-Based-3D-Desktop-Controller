@@ -1,4 +1,4 @@
-// Move the object with a pinch and turn it with the peace sign.
+// Pinch to move the object, peace sign to turn it, two pinches to resize it.
 
 import * as THREE from "three";
 import { link } from "./hand_link.js";
@@ -8,6 +8,9 @@ const CAMERA_AREA = 0.7;     // the middle 70% of the webcam view covers the who
 const FOLLOW_SPEED = 15;     // higher reacts faster, lower is smoother
 const TURN_SPEED = Math.PI;  // crossing half the page turns the object by 180 degrees
 const LOST_SECONDS = 0.25;   // how long the hand may vanish before we let go
+const CAMERA_SHAPE = 640 / 480;    // the webcam picture is wider than it is tall
+const SMALLEST = 0.4;
+const LARGEST = 2;
 const LIMIT_LOW = new THREE.Vector3(-4, -0.7, -4);
 const LIMIT_HIGH = new THREE.Vector3(4, 3, 4);
 
@@ -36,6 +39,10 @@ export function createHandControl(camera, object, edges) {
   let wasPinching = false;
   let turning = false;
   let missing = 0;           // seconds since we last saw the hand
+  let scaling = false;
+  let scaleMissing = 0;      // seconds since we last saw both pinches
+  let startGap = 1;          // gap between the hands when scaling began
+  let startSize = 1;         // object size when scaling began
 
   // Convert the webcam's 0 to 1 position to Three.js's -1 to 1 position.
   function toPage(value) {
@@ -59,8 +66,32 @@ export function createHandControl(camera, object, edges) {
     object.rotateOnWorldAxis(right, -(cursor.y - lastCursor.y) * TURN_SPEED);
   }
 
+  function resize(seconds) {
+    // Returns true while two pinches are controlling the size.
+    const pinches = link.hands.filter((item) => item.gesture === "pinch");
+    if (pinches.length < 2) {
+      scaleMissing += seconds;
+      const handLost = link.hands.length < 2;
+      scaling = scaling && handLost && scaleMissing < LOST_SECONDS;
+      return scaling;
+    }
+
+    scaleMissing = 0;
+    const [a, b] = pinches;
+    const gap = Math.max(Math.hypot((a.x - b.x) * CAMERA_SHAPE, a.y - b.y), 0.05);
+    if (!scaling) {
+      scaling = true;
+      startGap = gap;
+      startSize = object.scale.x;
+    }
+    const wanted = THREE.MathUtils.clamp(startSize * gap / startGap, SMALLEST, LARGEST);
+    const step = 1 - Math.exp(-FOLLOW_SPEED * seconds);
+    object.scale.setScalar(THREE.MathUtils.lerp(object.scale.x, wanted, step));
+    return true;
+  }
+
   function show(visible, near) {
-    const active = held || turning;
+    const active = held || turning || scaling;
     dot.style.display = visible ? "block" : "none";
     dot.classList.toggle("holding", active);
     edges.material.color.set(near || active ? EDGE_NEAR : EDGE_NORMAL);
@@ -75,8 +106,9 @@ export function createHandControl(camera, object, edges) {
     if (!hand && side && missing < LOST_SECONDS) return;    // wait: it may come back
     if (!hand) {
       held = false;
-      wasPinching = false;
+      wasPinching = scaling;    // a pinch left over from scaling must not grab
       turning = false;
+      scaling = false;
       hand = link.hands[0];
       side = hand ? hand.side : null;
       if (hand) cursor.set(toPage(hand.x), -toPage(hand.y));
@@ -93,8 +125,17 @@ export function createHandControl(camera, object, edges) {
     dot.style.left = `${(cursor.x + 1) * 50}%`;
     dot.style.top = `${(1 - cursor.y) * 50}%`;
 
+    // Two pinches resize, so moving and turning wait.
+    if (resize(seconds)) {
+      held = false;
+      wasPinching = true;
+      turning = false;
+      show(true, true);
+      return;
+    }
+
     raycaster.setFromCamera(cursor, camera);
-    const near = raycaster.ray.distanceToPoint(object.position) < REACH;
+    const near = raycaster.ray.distanceToPoint(object.position) < REACH * object.scale.x;
     const pinching = hand.gesture === "pinch";
 
     if (!pinching) held = false;
