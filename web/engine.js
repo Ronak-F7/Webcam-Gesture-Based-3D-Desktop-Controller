@@ -120,13 +120,13 @@ export function createEngine() {
   model.userData = { centre: new THREE.Vector3(), reach: ENGINE_REACH };
   model.add(...parts);
 
-  // Remember where each part belongs, so it can go back there.
-  for (const part of parts) {
-    part.userData.homePosition = part.position.clone();
-    part.userData.homeTurn = part.quaternion.clone();
+  // Remember where everything belongs, so it can go back there.
+  for (const object of [model, ...parts]) {
+    object.userData.homePosition = object.position.clone();
+    object.userData.homeTurn = object.quaternion.clone();
   }
   const meshes = parts.flatMap((part) => part.children.filter((child) => child.isMesh));
-  const returning = new Set();    // parts sliding back to their place
+  const returning = new Set();    // whatever is sliding back to its place
 
   // The part under the hand, or the whole engine if the hand is over empty space.
   function pick(raycaster) {
@@ -139,18 +139,25 @@ export function createEngine() {
   }
 
   function letGo(object) {
-    const home = object.userData.homePosition;    // the whole engine has none
-    if (home && object.position.distanceTo(home) < SNAP_DISTANCE) returning.add(object);
+    if (object === model) return;    // the whole engine stays where it is released
+    const home = object.userData.homePosition;
+    if (object.position.distanceTo(home) < SNAP_DISTANCE) returning.add(object);
   }
 
-  // Runs once per screen refresh and moves returning parts a little closer.
+  // Send the engine and all its parts back to the start, however far they are.
+  function reset() {
+    returning.add(model);
+    for (const part of parts) returning.add(part);
+  }
+
+  // Runs once per screen refresh and moves returning objects a little closer.
   function update(seconds) {
     const step = 1 - Math.exp(-RETURN_SPEED * seconds);
-    for (const part of returning) {
-      const { homePosition, homeTurn } = part.userData;
-      part.position.lerp(homePosition, step);
-      part.quaternion.slerp(homeTurn, step);
-      part.scale.lerp(FULL_SIZE, step);
+    for (const object of returning) {
+      const { homePosition, homeTurn } = object.userData;
+      object.position.lerp(homePosition, step);
+      object.quaternion.slerp(homeTurn, step);
+      object.scale.lerp(FULL_SIZE, step);
     }
   }
 
@@ -167,5 +174,5 @@ export function createEngine() {
     }
   }
 
-  return { model, pick, pickUp, letGo, update, highlight };
+  return { model, pick, pickUp, letGo, reset, update, highlight };
 }

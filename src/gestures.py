@@ -2,6 +2,7 @@
 
 # Chosen from clips of one person (p1), both hands, in bright light.
 STRAIGHT_FINGER = 1.05   # curled fingers reached 0.93, straight ones started at 1.17
+FIST_FINGER = 0.80       # a resting hand looked like a fist for 1.2 s at 0.85, 0 s at 0.80
 PINCH_START = 0.25       # relaxed hands were named pinch at 0.30, but not at 0.25
 PINCH_HOLD = 0.45        # other straight-index gestures started at 0.68
 
@@ -20,15 +21,16 @@ def pinch_limit(current):
     return PINCH_HOLD if current == "pinch" else PINCH_START
 
 
-def classify(features, pinch_gap=PINCH_START):
+def classify(features, pinch_gap=PINCH_START, fist_limit=FIST_FINGER):
     """Return the gesture name for one hand, or "none" if nothing matches."""
-    fingers = tuple(
-        features[name] > STRAIGHT_FINGER
-        for name in ("index", "middle", "ring", "little")
-    )
+    ratios = [features[name] for name in ("index", "middle", "ring", "little")]
+    fingers = tuple(ratio > STRAIGHT_FINGER for ratio in ratios)
     index_straight = fingers[0]
 
     # Check pinch first, because it can have the same fingers as pointing.
     if index_straight and features["pinch"] < pinch_gap:
         return "pinch"
+    # A fist needs every finger tightly curled, not just bent like a resting hand.
+    if max(ratios) < fist_limit:
+        return "fist"
     return PATTERNS.get(fingers, NO_GESTURE)

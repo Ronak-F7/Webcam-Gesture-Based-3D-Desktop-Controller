@@ -16,9 +16,11 @@ def make_features(index, middle, ring, little, pinch):
     ((1.31, 1.36, 1.37, 1.34, 0.90), "open_palm"),
     ((1.22, 0.65, 0.62, 0.68, 0.14), "pinch"),
     ((1.22, 1.36, 1.37, 1.34, 0.14), "pinch"),     # OK-sign pinch
-    ((0.71, 0.64, 0.59, 0.68, 0.52), "none"),      # fist
-    ((0.72, 0.64, 0.59, 0.69, 0.31), "none"),      # fist with thumb near index
+    ((0.71, 0.64, 0.59, 0.68, 0.52), "fist"),
+    ((0.72, 0.64, 0.59, 0.69, 0.31), "fist"),      # fist with thumb near index
+    ((0.78, 0.86, 0.79, 0.75, 0.90), "none"),      # relaxed, half-curled hand
     ((1.34, 1.38, 1.39, 0.75, 1.06), "none"),      # three fingers
+    ((0.71, 0.64, 1.20, 0.68, 0.52), "none"),      # one finger not curled
 ])
 def test_classify(values, expected):
     assert classify(make_features(*values)) == expected

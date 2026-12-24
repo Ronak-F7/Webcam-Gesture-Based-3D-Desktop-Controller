@@ -1,4 +1,5 @@
-// Point to select, pinch to move, peace sign to turn, two pinches to resize.
+// Point to select, pinch to move, peace sign to turn, two pinches to resize,
+// hold a fist to reset.
 
 import * as THREE from "three";
 import { link } from "./hand_link.js";
@@ -8,6 +9,7 @@ const FOLLOW_SPEED = 15;     // higher reacts faster, lower is smoother
 const TURN_SPEED = Math.PI;  // crossing half the page turns the object by 180 degrees
 const LOST_SECONDS = 0.25;   // how long the hand may vanish before we let go
 const SELECT_SECONDS = 0.5;  // how long to point at something to select it
+const RESET_SECONDS = 1;     // how long to hold a fist to reset everything
 const CAMERA_SHAPE = 640 / 480;    // the webcam picture is wider than it is tall
 const SMALLEST = 0.4;
 const LARGEST = 2;
@@ -40,6 +42,7 @@ export function createHandControl(camera, engine) {
   let selected = engine.model;   // the whole engine or one part
   let pointedAt = null;
   let pointedSeconds = 0;
+  let fistSeconds = 0;
 
   let side = null;           // the hand we are following
   let held = false;
@@ -56,14 +59,26 @@ export function createHandControl(camera, engine) {
     return THREE.MathUtils.clamp((value - 0.5) * 2 / CAMERA_AREA, -1, 1);
   }
 
+  function choose(object) {
+    selected = object;
+    selectedText.textContent = object.name;
+  }
+
   function select(seconds) {
     // Pointing at the same thing for long enough selects it.
     const found = engine.pick(raycaster);
     pointedSeconds = found === pointedAt ? pointedSeconds + seconds : 0;
     pointedAt = found;
-    if (pointedSeconds >= SELECT_SECONDS) {
-      selected = found;
-      selectedText.textContent = selected.name;
+    if (pointedSeconds >= SELECT_SECONDS) choose(found);
+  }
+
+  function countFist(seconds) {
+    // Reset only at the moment the count passes one second, so one fist = one reset.
+    const before = fistSeconds;
+    fistSeconds += seconds;
+    if (before < RESET_SECONDS && fistSeconds >= RESET_SECONDS) {
+      engine.reset();
+      choose(engine.model);
     }
   }
 
@@ -156,6 +171,7 @@ export function createHandControl(camera, engine) {
     if (!hand) {
       release();
       pointedAt = null;
+      fistSeconds = 0;
       wasPinching = scaling;    // a pinch left over from scaling must not grab
       turning = false;
       scaling = false;
@@ -180,6 +196,7 @@ export function createHandControl(camera, engine) {
       held = false;
       wasPinching = true;
       pointedAt = null;
+      fistSeconds = 0;
       turning = false;
       show(true, true);
       return;
@@ -188,6 +205,9 @@ export function createHandControl(camera, engine) {
     raycaster.setFromCamera(cursor, camera);
     if (hand.gesture === "pointing") select(seconds);
     else pointedAt = null;
+
+    if (hand.gesture === "fist") countFist(seconds);
+    else fistSeconds = 0;
 
     const near = isNear();
     const pinching = hand.gesture === "pinch";

@@ -44,7 +44,8 @@ def main():
         names = [name for clip in results.get(label, []) for name in clip]
         accidents = sum(name in ACCIDENTS for name in names)
         print(f"{label}: accidental control {percent(accidents, len(names))}, "
-              f"none {percent(names.count(NO_GESTURE), len(names))}")
+              f"none {percent(names.count(NO_GESTURE), len(names))}, "
+              f"fist {percent(names.count('fist'), len(names))}")
 
 
 if __name__ == "__main__":
