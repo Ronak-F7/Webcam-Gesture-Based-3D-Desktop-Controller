@@ -1,7 +1,8 @@
-// Show a 3D cube that can be viewed from any side with the mouse.
+// Show a 3D piston engine that can be viewed from any side with the mouse.
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { createEngine } from "./engine.js";
 import { createHandControl } from "./hand_control.js";
 
 // Scene: the 3D world that holds everything.
@@ -26,22 +27,13 @@ const sun = new THREE.DirectionalLight("#ffffff", 2.5);
 sun.position.set(4, 6, 3);
 scene.add(sun);
 
-// The object we will control: a cube with visible edges.
-const geometry = new THREE.BoxGeometry(1.5, 1.5, 1.5);
-const cube = new THREE.Mesh(
-  geometry,
-  new THREE.MeshStandardMaterial({ color: "#3d8bd4", roughness: 0.5 })
-);
-const edges = new THREE.LineSegments(
-  new THREE.EdgesGeometry(geometry),
-  new THREE.LineBasicMaterial({ color: "#cfe6fb" })
-);
-cube.add(edges);
-scene.add(cube);
+// The object we will control: the piston engine from engine.js.
+const engine = createEngine();
+scene.add(engine.model);
 
 // A floor grid makes movement and depth easier to see.
 const grid = new THREE.GridHelper(12, 12, "#4a545f", "#2b323a");
-grid.position.y = -1.5;
+grid.position.y = -2.5;
 scene.add(grid);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -53,7 +45,7 @@ window.addEventListener("resize", () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-const updateHand = createHandControl(camera, cube, edges);
+const updateHand = createHandControl(camera, engine.model, engine.highlight);
 let lastTime = 0;
 
 // Draw again and again, once per screen refresh.

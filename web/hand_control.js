@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { link } from "./hand_link.js";
 
-const REACH = 1.4;           // how close to the object's centre a pinch must be
+const REACH = 1.7;           // how close to the object's centre a pinch must be
 const CAMERA_AREA = 0.7;     // the middle 70% of the webcam view covers the whole page
 const FOLLOW_SPEED = 15;     // higher reacts faster, lower is smoother
 const TURN_SPEED = Math.PI;  // crossing half the page turns the object by 180 degrees
@@ -11,16 +11,12 @@ const LOST_SECONDS = 0.25;   // how long the hand may vanish before we let go
 const CAMERA_SHAPE = 640 / 480;    // the webcam picture is wider than it is tall
 const SMALLEST = 0.4;
 const LARGEST = 2;
-const LIMIT_LOW = new THREE.Vector3(-4, -0.7, -4);
+const LIMIT_LOW = new THREE.Vector3(-4, -0.85, -4);
 const LIMIT_HIGH = new THREE.Vector3(4, 3, 4);
-
-const EDGE_NORMAL = "#cfe6fb";
-const EDGE_NEAR = "#ffd166";
-const GLOW_ACTIVE = "#1f4f7d";
 
 const UP = new THREE.Vector3(0, 1, 0);
 
-export function createHandControl(camera, object, edges) {
+export function createHandControl(camera, object, highlight) {
   const dot = document.createElement("div");
   dot.className = "hand-dot";
   document.body.appendChild(dot);
@@ -94,8 +90,7 @@ export function createHandControl(camera, object, edges) {
     const active = held || turning || scaling;
     dot.style.display = visible ? "block" : "none";
     dot.classList.toggle("holding", active);
-    edges.material.color.set(near || active ? EDGE_NEAR : EDGE_NORMAL);
-    object.material.emissive.set(active ? GLOW_ACTIVE : "#000000");
+    highlight(near || active, active);
   }
 
   // Runs once per screen refresh.
