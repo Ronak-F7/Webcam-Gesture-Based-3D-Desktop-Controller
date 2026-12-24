@@ -45,7 +45,7 @@ window.addEventListener("resize", () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-const updateHand = createHandControl(camera, engine.model, engine.highlight);
+const updateHand = createHandControl(camera, engine);
 let lastTime = 0;
 
 // Draw again and again, once per screen refresh.
@@ -54,6 +54,7 @@ renderer.setAnimationLoop((time) => {
   lastTime = time;
 
   updateHand(seconds);
+  engine.update(seconds);
   controls.update();
   renderer.render(scene, camera);
 });
