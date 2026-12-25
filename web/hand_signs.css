@@ -1,0 +1,94 @@
+/* The "Hand signs" button and the side panel it opens. */
+
+.signs-button {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #4a545f;
+  border-radius: 8px;
+  background: #20262d;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.signs-button:hover,
+.signs-close:hover {
+  background: #2b323a;
+}
+
+button:focus-visible {
+  outline: 2px solid #8fc7ff;
+  outline-offset: 2px;
+}
+
+.signs {
+  position: fixed;
+  z-index: 10;
+  box-sizing: border-box;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(400px, 100vw);
+  padding: 16px;
+  overflow-y: auto;
+  font-size: 15px;
+  line-height: 1.45;
+  background: #20262d;
+  border-left: 1px solid #4a545f;
+}
+
+.signs[hidden] {
+  display: none;
+}
+
+.signs header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.signs h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.signs-close {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.signs ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signs img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.signs strong {
+  display: block;
+  margin-top: 6px;
+}
+
+.signs span {
+  display: block;
+  color: #b8c1cb;
+  font-size: 14px;
+}

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gesture 3D Controller</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="hand_signs.css">
   <script type="importmap">
     {
       "imports": {
@@ -23,6 +24,44 @@
 
   <p class="help">Point: select &nbsp;·&nbsp; Pinch: move &nbsp;·&nbsp; Peace: rotate &nbsp;·&nbsp; Two pinches: scale &nbsp;·&nbsp; Palm: release &nbsp;·&nbsp; Hold fist: reset</p>
 
+  <button class="signs-button" id="signs-open" aria-expanded="false" aria-controls="signs">Hand signs</button>
+  <aside class="signs" id="signs" aria-label="Hand signs" hidden>
+    <header><h2>Hand signs</h2><button class="signs-close" id="signs-close">Close</button></header>
+    <ul>
+      <li>
+        <img src="signs/pointing.svg" alt="Index finger up, other fingers curled">
+        <strong>Point to select</strong>
+        <span>Only the index finger up. Hold for half a second.</span>
+      </li>
+      <li>
+        <img src="signs/pinch.svg" alt="Thumb and index tips touching, other three fingers curled">
+        <strong>Pinch to move</strong>
+        <span>Touch thumb and index tips. Curl the other three fingers.</span>
+      </li>
+      <li>
+        <img src="signs/peace.svg" alt="Index and middle fingers up, others curled">
+        <strong>Peace to turn</strong>
+        <span>Two fingers up, then move your hand.</span>
+      </li>
+      <li>
+        <img src="signs/two_pinches.svg" alt="Both hands pinching and moving apart">
+        <strong>Two pinches to resize</strong>
+        <span>Pinch with both hands. Move them apart or together.</span>
+      </li>
+      <li>
+        <img src="signs/open_palm.svg" alt="Open hand with all fingers straight">
+        <strong>Open palm to let go</strong>
+        <span>Straighten all your fingers.</span>
+      </li>
+      <li>
+        <img src="signs/fist.svg" alt="Tight fist">
+        <strong>Fist to reset</strong>
+        <span>Make a tight fist. Hold for one second.</span>
+      </li>
+    </ul>
+  </aside>
+
+  <script type="module" src="hand_signs.js"></script>
   <script type="module" src="main.js"></script>
 </body>
 </html>
