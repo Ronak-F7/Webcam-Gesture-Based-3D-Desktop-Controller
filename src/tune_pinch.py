@@ -4,13 +4,15 @@ from src.check_data import DATA_DIR, load_clip
 from src.gestures import classify
 from src.smoothing import NEEDED_FRAMES, GestureSmoother
 
+ANY_FINGERS = float("inf")    # this comparison is only about the gap
 LIMITS = [0.45, 0.40, 0.35, 0.30, 0.25, 0.20]
 
 
 def pinch_percent(frames, limit):
     """Return how much of a clip is named pinch, after smoothing."""
     smoother = GestureSmoother()
-    names = [smoother.update(classify(features, limit)) for features in frames]
+    names = [smoother.update(classify(features, (limit, ANY_FINGERS)))
+             for features in frames]
     names = names[NEEDED_FRAMES - 1:]
     return 100 * names.count("pinch") / len(names)
 
