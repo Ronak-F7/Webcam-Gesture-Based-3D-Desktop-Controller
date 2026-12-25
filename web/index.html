@@ -24,6 +24,8 @@
 
   <p class="help">Point: select &nbsp;·&nbsp; Pinch: move &nbsp;·&nbsp; Peace: rotate &nbsp;·&nbsp; Two pinches: scale &nbsp;·&nbsp; Palm: release &nbsp;·&nbsp; Hold fist: reset</p>
 
+  <div class="sign-light" id="sign-light" aria-hidden="true"><img src="signs/open_palm.svg" alt=""><span></span></div>
+
   <button class="signs-button" id="signs-open" aria-expanded="false" aria-controls="signs">Hand signs</button>
   <aside class="signs" id="signs" aria-label="Hand signs" hidden>
     <header><h2>Hand signs</h2><button class="signs-close" id="signs-close">Close</button></header>
@@ -62,6 +64,7 @@
   </aside>
 
   <script type="module" src="hand_signs.js"></script>
+  <script type="module" src="sign_light.js"></script>
   <script type="module" src="main.js"></script>
 </body>
 </html>

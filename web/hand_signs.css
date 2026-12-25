@@ -92,3 +92,32 @@ button:focus-visible {
   color: #b8c1cb;
   font-size: 14px;
 }
+
+/* The small picture that lights up when the camera sees a sign. */
+.sign-light {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  box-sizing: border-box;
+  width: 128px;
+  padding: 8px;
+  border: 2px solid #ffd166;
+  border-radius: 12px;
+  background: #20262d;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.sign-light.on {
+  opacity: 1;
+}
+
+.sign-light img,
+.sign-light span {
+  display: block;
+  width: 100%;
+}
